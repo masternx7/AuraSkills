@@ -19,6 +19,7 @@ import dev.aurelium.auraskills.bukkit.commands.CommandRegistrar;
 import dev.aurelium.auraskills.bukkit.commands.ConfirmManager;
 import dev.aurelium.auraskills.bukkit.config.BukkitConfigProvider;
 import dev.aurelium.auraskills.bukkit.event.BukkitEventHandler;
+import dev.aurelium.auraskills.bukkit.hooks.BukkitMythicLibStatHook;
 import dev.aurelium.auraskills.bukkit.hooks.WorldGuardFlags;
 import dev.aurelium.auraskills.bukkit.item.*;
 import dev.aurelium.auraskills.bukkit.jobs.JobsListener;
@@ -68,6 +69,7 @@ import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.config.preset.PresetManager;
 import dev.aurelium.auraskills.common.event.EventHandler;
 import dev.aurelium.auraskills.common.hooks.HookManager;
+import dev.aurelium.auraskills.common.hooks.MythicLibStatHook;
 import dev.aurelium.auraskills.common.leaderboard.LeaderboardManager;
 import dev.aurelium.auraskills.common.level.XpRequirements;
 import dev.aurelium.auraskills.common.mana.ManaAbilityRegistry;
@@ -272,6 +274,14 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
         // Stuff to be run on the first tick
         @Nullable Metrics finalMetrics = metrics;
         scheduler.executeSync(() -> {
+            // MythicLib loads after AuraSkills so its AuraSkills integration can initialize.
+            if (getServer().getPluginManager().isPluginEnabled("MythicLib")) {
+                try {
+                    BukkitMythicLibStatHook.register(this);
+                } catch (LinkageError error) {
+                    logger.warn("Failed to load MythicLib stat rewards. MythicLib 1.7.1 is required: " + error.getMessage());
+                }
+            }
             loadSkills(); // Load skills, stats, abilities, etc from configs
             levelManager.registerLevelers(); // Requires skills loaded
             levelManager.loadXpRequirements(); // Requires skills loaded
@@ -318,6 +328,9 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
 
     @Override
     public void onDisable() {
+        if (hookManager != null && hookManager.isRegistered(MythicLibStatHook.class)) {
+            hookManager.getHook(MythicLibStatHook.class).clearRewards();
+        }
         if (scheduler != null) {
             scheduler.shutdown();
         }

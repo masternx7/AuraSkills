@@ -7,6 +7,7 @@ import dev.aurelium.auraskills.common.reward.type.*;
 public enum RewardType {
 
     STAT("stat", StatReward.class, StatRewardParser.class, StatRewardBuilder.class),
+    MYTHICLIB_STAT("mythiclib_stat", MythicLibStatReward.class, MythicLibStatRewardParser.class, MythicLibStatRewardBuilder.class),
     COMMAND("command", CommandReward.class, CommandRewardParser.class, CommandRewardBuilder.class),
     PERMISSION("permission", PermissionReward.class, PermissionRewardParser.class, PermissionRewardBuilder.class),
     MONEY("money", MoneyReward.class, MoneyRewardParser.class, MoneyRewardBuilder.class),

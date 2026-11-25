@@ -95,6 +95,20 @@ Example:
 **Want to remove the default stat rewards?** You can do so by making the patterns section empty using `patterns: []`. However, you may need to adjust menu message newlines in the messages file to remove extra spaces when there are no stat rewards.
 :::
 
+### MythicLib stat rewards (`mythiclib_stat`)
+
+These rewards add MythicLib stat modifiers based on the player's current AuraSkills levels. They require MythicLib 1.7.1. AuraSkills reapplies the cumulative rewards when the player's data loads and recalculates them after level changes and reward reloads. The reward modifiers are removed in worlds listed under `disabled_worlds`.
+
+```yaml
+- type: mythiclib_stat
+  stat: MAX_HEALTH
+  value: 0.2
+  pattern:
+    interval: 1
+```
+
+Use the MythicLib stat ID for `stat`. `value` is added directly by default, so stats measured in percentage points, such as `CRITICAL_STRIKE_CHANCE`, should use the default. Set `relative: true` to multiply the stat value by a percentage instead. Optional `name`, `color`, and `format` keys customize the reward's display. `format` uses Java DecimalFormat. Use `enabled: false` to skip an individual reward.
+
 ### Command rewards (`command`)
 
 Command rewards allow you to execute any command, either through console or the player.

@@ -5,12 +5,14 @@ import com.google.common.collect.ImmutableMap;
 import dev.aurelium.auraskills.api.stat.Stat;
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
 import dev.aurelium.auraskills.common.hooks.PermissionsHook;
+import dev.aurelium.auraskills.common.reward.type.MythicLibStatReward;
 import dev.aurelium.auraskills.common.reward.type.PermissionReward;
 import dev.aurelium.auraskills.common.reward.type.StatReward;
 import dev.aurelium.auraskills.common.user.User;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -19,6 +21,7 @@ public class RewardTable {
 
     private final AuraSkillsPlugin plugin;
     private final List<Stat> statsLeveled;
+    private final Map<String, MythicLibStatReward> mythicLibStatsLeveled = new LinkedHashMap<>();
     private final Map<Integer, List<SkillReward>> rewards;
 
     public RewardTable(AuraSkillsPlugin plugin) {
@@ -42,11 +45,21 @@ public class RewardTable {
             if (!statsLeveled.contains(statReward.getStat())) {
                 statsLeveled.add(statReward.getStat());
             }
+        } else if (reward instanceof MythicLibStatReward statReward) {
+            mythicLibStatsLeveled.putIfAbsent(statReward.getStat(), statReward);
         }
     }
 
     public ImmutableList<Stat> getStatsLeveled() {
         return ImmutableList.copyOf(statsLeveled);
+    }
+
+    public ImmutableList<MythicLibStatReward> getMythicLibStatsLeveled() {
+        return ImmutableList.copyOf(mythicLibStatsLeveled.values());
+    }
+
+    public boolean hasStatRewards() {
+        return !statsLeveled.isEmpty() || !mythicLibStatsLeveled.isEmpty();
     }
 
     /**

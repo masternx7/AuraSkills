@@ -136,12 +136,16 @@ public class SkillItem {
                 var builder = new ListBuilder(p.data().listData());
                 Locale locale = p.locale();
 
-                for (Stat stat : plugin.getRewardManager().getRewardTable(p.value()).getStatsLeveled()) {
+                var rewardTable = plugin.getRewardManager().getRewardTable(p.value());
+                for (Stat stat : rewardTable.getStatsLeveled()) {
                     builder.append(entry, "{color}", stat.getColor(locale), "{stat}", stat.getDisplayName(locale, false));
+                }
+                for (var reward : rewardTable.getMythicLibStatsLeveled()) {
+                    builder.append(entry, "{color}", reward.getColor(), "{stat}", reward.getDisplayName());
                 }
                 return builder.build();
             });
-            component.shouldShow(t -> !plugin.getRewardManager().getRewardTable(t.value()).getStatsLeveled().isEmpty());
+            component.shouldShow(t -> plugin.getRewardManager().getRewardTable(t.value()).hasStatRewards());
         });
     }
 

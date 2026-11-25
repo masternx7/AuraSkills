@@ -34,6 +34,9 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.fancyinnovations.com/releases")
     mavenLocal()
+    maven("https://nexus.phoenixdevt.fr/repository/maven-public/") {
+        content { includeModule("io.lumine", "MythicLib-dist") }
+    }
 }
 
 dependencies {
@@ -62,6 +65,7 @@ dependencies {
     compileOnly("com.github.TownyAdvanced:Towny:0.98.3.6")
     compileOnly("com.github.Slimefun:Slimefun4:RC-37")
     compileOnly("io.lumine:Mythic-Dist:5.6.1")
+    compileOnly("io.lumine:MythicLib-dist:1.7.1-SNAPSHOT") { isTransitive = false }
     compileOnly("com.nexomc:nexo:1.6.0")
     compileOnly("de.oliver:FancyHolograms:2.8.0")
     compileOnly("com.github.retrooper:packetevents-spigot:2.14.0")

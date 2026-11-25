@@ -7,6 +7,7 @@ import dev.aurelium.auraskills.api.trait.Trait;
 import dev.aurelium.auraskills.bukkit.trait.BukkitTraitManager;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
+import dev.aurelium.auraskills.common.hooks.MythicLibStatHook;
 import dev.aurelium.auraskills.common.stat.StatManager;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.entity.Player;
@@ -38,6 +39,9 @@ public class BukkitStatManager extends StatManager {
             for (Trait trait : impl.getTraits()) {
                 impl.onReload(player, user.toApi(), trait);
             }
+        }
+        if (plugin.getHookManager().isRegistered(MythicLibStatHook.class)) {
+            plugin.getHookManager().getHook(MythicLibStatHook.class).refreshRewards(user);
         }
     }
 
