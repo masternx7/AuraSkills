@@ -3,6 +3,7 @@ package dev.aurelium.auraskills.common.reward.builder;
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
 import dev.aurelium.auraskills.common.reward.SkillReward;
 import dev.aurelium.auraskills.common.reward.type.MythicLibStatReward;
+import org.jetbrains.annotations.Nullable;
 
 public class MythicLibStatRewardBuilder extends RewardBuilder {
 
@@ -11,7 +12,7 @@ public class MythicLibStatRewardBuilder extends RewardBuilder {
     private boolean relative;
     private String name;
     private String color;
-    private String format;
+    private @Nullable String format;
 
     public MythicLibStatRewardBuilder(AuraSkillsPlugin plugin) {
         super(plugin);
@@ -24,7 +25,7 @@ public class MythicLibStatRewardBuilder extends RewardBuilder {
         return this;
     }
 
-    public MythicLibStatRewardBuilder display(String name, String color, String format) {
+    public MythicLibStatRewardBuilder display(String name, String color, @Nullable String format) {
         this.name = name;
         this.color = color;
         this.format = format;

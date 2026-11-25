@@ -11,6 +11,7 @@ import io.lumine.mythic.lib.api.event.session.SessionUpdateEvent;
 import io.lumine.mythic.lib.api.player.MMOPlayerData;
 import io.lumine.mythic.lib.api.stat.StatMap;
 import io.lumine.mythic.lib.api.stat.modifier.StatModifier;
+import io.lumine.mythic.lib.manager.StatManager;
 import io.lumine.mythic.lib.player.modifier.ModifierType;
 import io.lumine.mythic.lib.profile.ProfileSessionState;
 import org.bukkit.Bukkit;
@@ -19,8 +20,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.configurate.BasicConfigurationNode;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +42,30 @@ public class BukkitMythicLibStatHook extends MythicLibStatHook implements Listen
         var hook = new BukkitMythicLibStatHook(plugin);
         plugin.getServer().getPluginManager().registerEvents(hook, plugin);
         plugin.getHookManager().registerHook(MythicLibStatHook.class, hook);
+    }
+
+    @Override
+    public String formatStat(String stat, double value) {
+        return StatManager.format(stat, value);
+    }
+
+    @Override
+    public @Nullable StatDetails getStatDetails(User user, String stat) {
+        Player player = ((BukkitUser) user).getPlayer();
+        MMOPlayerData data = player == null ? null : MMOPlayerData.online(player);
+        if (data == null || !data.isPlaying()) return null;
+
+        var instance = data.getStatMap().getInstance(stat);
+        var modifiers = instance.getModifiers().stream()
+                .sorted(Comparator.comparing(StatModifier::getKey).thenComparingDouble(StatModifier::getValue))
+                .map(modifier -> {
+                    ModifierType type = modifier.getType();
+                    String value = type == ModifierType.FLAT ? instance.format(modifier.getValue())
+                            : StatManager.format("", modifier.getValue()) + type.toStringSuffix();
+                    return new StatDetails.Modifier(modifier.getKey(), value);
+                })
+                .toList();
+        return new StatDetails(instance.formatFinal(), instance.format(instance.getBase()), modifiers);
     }
 
     @Override

@@ -16,6 +16,7 @@ out/
 !gradle/wrapper/gradle-wrapper.jar
 
 target/
+_myserver_config/
 
 .gradle/
 build/

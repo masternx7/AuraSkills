@@ -34,7 +34,7 @@ public class MythicLibStatRewardParser extends RewardParser {
         return new MythicLibStatRewardBuilder(plugin)
                 .stat(stat, value, config.node("relative").getBoolean(false))
                 .display(config.node("name").getString(stat.replace('_', ' ')),
-                        config.node("color").getString("&a"), config.node("format").getString("0.####"))
+                        config.node("color").getString("&a"), config.node("format").getString())
                 .skill(skill)
                 .build();
     }

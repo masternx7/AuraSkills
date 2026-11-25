@@ -7,6 +7,7 @@ import dev.aurelium.auraskills.common.message.type.LevelerFormat;
 import dev.aurelium.auraskills.common.reward.SkillReward;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
+import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
 import java.util.Locale;
@@ -21,14 +22,18 @@ public class MythicLibStatReward extends SkillReward {
     private final String displayValue;
 
     public MythicLibStatReward(AuraSkillsPlugin plugin, Skill skill, String stat, double value,
-                               boolean relative, String name, String color, String format) {
+                               boolean relative, String name, String color, @Nullable String format) {
         super(plugin, skill);
         this.stat = stat;
         this.value = value;
         this.relative = relative;
         this.name = name;
         this.color = color;
-        this.displayValue = new DecimalFormat(format).format(value) + (relative ? "%" : "");
+        if (format == null && !relative) {
+            this.displayValue = hooks.getHook(MythicLibStatHook.class).formatStat(stat, value);
+        } else {
+            this.displayValue = new DecimalFormat(format != null ? format : "0.####").format(value) + (relative ? "%" : "");
+        }
     }
 
     @Override

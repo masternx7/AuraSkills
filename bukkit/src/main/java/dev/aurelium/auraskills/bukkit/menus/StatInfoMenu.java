@@ -7,6 +7,7 @@ import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.menus.shared.GlobalItems;
 import dev.aurelium.auraskills.bukkit.menus.shared.ModifierInstance;
 import dev.aurelium.auraskills.bukkit.menus.shared.ModifierInstances;
+import dev.aurelium.auraskills.common.hooks.MythicLibStatHook;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.data.DataUtil;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
@@ -16,6 +17,7 @@ import dev.aurelium.slate.info.PlaceholderInfo;
 import dev.aurelium.slate.info.TemplateInfo;
 import dev.aurelium.slate.info.TemplatePlaceholderInfo;
 import dev.aurelium.slate.inv.content.SlotPos;
+import dev.aurelium.slate.item.provider.ListBuilder;
 import dev.aurelium.slate.menu.ActiveMenu;
 import dev.aurelium.slate.util.VersionUtil;
 import org.bukkit.Material;
@@ -44,7 +46,17 @@ public class StatInfoMenu {
 
     public void build(MenuBuilder menu) {
         menu.onOpen(m -> {
+            if (m.menu().getProperty("mythic_stat") instanceof String statId) {
+                var hooks = plugin.getHookManager();
+                if (hooks.isRegistered(MythicLibStatHook.class)) {
+                    var details = hooks.getHook(MythicLibStatHook.class)
+                            .getStatDetails(plugin.getUser(m.player()), statId.toUpperCase(Locale.ROOT));
+                    if (details != null) m.menu().setProperty("mythic_stat_details", details);
+                }
+                return;
+            }
             Stat stat = (Stat) m.menu().getProperty("stat");
+            if (stat == null) return;
             Map<String, ModifierInstance> modifiers = instances.getInstances(plugin.getUser(m.player()), stat);
             if (stat.hasDirectTrait()) {
                 m.menu().setProperty("direct_trait", true);
@@ -68,6 +80,33 @@ public class StatInfoMenu {
         menu.replace("stat_name", p -> stat(p).getDisplayName(p.locale(), false));
 
         var globalItems = new GlobalItems(plugin);
+        menu.item("mythic_stat", item -> {
+            item.replace("name", p -> p.menu().property("mythic_stat_name", "MythicLib"));
+            item.replace("current", p -> {
+                MythicLibStatHook.StatDetails details = p.menu().property("mythic_stat_details");
+                return details == null ? "—" : details.current();
+            });
+            item.replace("base", p -> {
+                MythicLibStatHook.StatDetails details = p.menu().property("mythic_stat_details");
+                return details == null ? "—" : details.base();
+            });
+            item.replace("modifiers", p -> {
+                MythicLibStatHook.StatDetails details = p.menu().property("mythic_stat_details");
+                var builder = new ListBuilder(p.data().listData());
+                String format = p.menu().getFormat("mythic_modifier");
+                if (details != null) {
+                    for (var modifier : details.modifiers()) {
+                        builder.append(format, "{source}", modifier.source(), "{value}", modifier.value());
+                    }
+                }
+                return builder.build();
+            });
+        });
+        menu.item("mythic_back", item -> item.onClick(c -> {
+            String previousMenu = c.menu().property("previous_menu");
+            Map<String, Object> properties = previousMenu == null ? Map.of() : Map.of("previous_menu", previousMenu);
+            plugin.getSlate().openMenu(c.player(), "stats", properties);
+        }));
         menu.item("back", item -> getBackItem(plugin, item));
         menu.fillItem(globalItems::fill);
 

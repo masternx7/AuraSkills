@@ -107,7 +107,7 @@ These rewards add MythicLib stat modifiers based on the player's current AuraSki
     interval: 1
 ```
 
-Use the MythicLib stat ID for `stat`. `value` is added directly by default, so stats measured in percentage points, such as `CRITICAL_STRIKE_CHANCE`, should use the default. Set `relative: true` to multiply the stat value by a percentage instead. Optional `name`, `color`, and `format` keys customize the reward's display. `format` uses Java DecimalFormat. Use `enabled: false` to skip an individual reward.
+Use the MythicLib stat ID for `stat` and enter `value` in the units that stat uses. `value` is added directly by default. Use `relative: true` when the reward should multiply the stat itself. MythicLib formats stat values by default. Optional `name`, `color`, and `format` keys customize the reward's display. `format` uses Java DecimalFormat. Use `enabled: false` to skip an individual reward.
 
 ### Command rewards (`command`)
 
