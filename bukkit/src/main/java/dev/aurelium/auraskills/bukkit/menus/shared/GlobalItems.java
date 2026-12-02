@@ -3,6 +3,7 @@ package dev.aurelium.auraskills.bukkit.menus.shared;
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.util.NumberUtil;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
+import dev.aurelium.auraskills.bukkit.menus.StudioSlate;
 import dev.aurelium.auraskills.bukkit.menus.util.LevelProgressionOpener;
 import dev.aurelium.auraskills.bukkit.util.VersionUtils;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
@@ -50,7 +51,10 @@ public class GlobalItems {
     }
 
     public void close(ItemBuilder item) {
-        item.onClick(c -> c.player().closeInventory());
+        item.onClick(c -> {
+            if (plugin.getSlate() instanceof StudioSlate studio) studio.closeMenu(c.player());
+            else c.player().closeInventory();
+        });
     }
 
     public ItemStack fill(ItemInfo info) {

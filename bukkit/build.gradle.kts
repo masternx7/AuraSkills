@@ -40,6 +40,7 @@ repositories {
 }
 
 dependencies {
+    compileOnly(files(rootProject.file("../dialog-engine/build/libs/dialog-engine-0.8.3.jar")))
     implementation(project(":common"))
     implementation(project(":api-bukkit"))
     implementation(project(":paper"))

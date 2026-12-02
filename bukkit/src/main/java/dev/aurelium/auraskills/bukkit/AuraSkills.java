@@ -39,6 +39,7 @@ import dev.aurelium.auraskills.bukkit.mana.BukkitManaAbilityManager;
 import dev.aurelium.auraskills.bukkit.menus.MenuFileManager;
 import dev.aurelium.auraskills.bukkit.menus.MenuOptions;
 import dev.aurelium.auraskills.bukkit.menus.MenuRegistrar;
+import dev.aurelium.auraskills.bukkit.menus.StudioSlate;
 import dev.aurelium.auraskills.bukkit.menus.util.SlateMenuHelper;
 import dev.aurelium.auraskills.bukkit.message.BukkitMessageProvider;
 import dev.aurelium.auraskills.bukkit.region.BukkitRegionManager;
@@ -423,7 +424,10 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
     }
 
     private void initializeMenus() {
-        slate = new Slate(this, new MenuOptions(this).getBaseOptions());
+        var menuOptions = new MenuOptions(this).getBaseOptions();
+        slate = getServer().getPluginManager().isPluginEnabled("DialogEngine")
+                ? new StudioSlate(this, menuOptions)
+                : new Slate(this, menuOptions);
         menuHelper = new SlateMenuHelper(slate);
     }
 
