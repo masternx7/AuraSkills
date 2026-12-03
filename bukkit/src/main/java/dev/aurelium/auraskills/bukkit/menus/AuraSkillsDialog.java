@@ -217,6 +217,10 @@ final class AuraSkillsDialog implements Listener {
         for (String role : CONTROLS) {
             values.put("as_has_" + role, Boolean.toString(screen.controls.containsKey(role)));
         }
+        if (name.equals("stat_info")) {
+            values.put("as_has_back", "true");
+            values.put("as_has_mythic_back", "false");
+        }
         if (name.equals("level_progression") && menu.options().get("track") instanceof List<?> rawTrack) {
             var order = new HashMap<Integer, Integer>();
             for (int i = 0; i < rawTrack.size(); i++) {
@@ -227,7 +231,7 @@ final class AuraSkillsDialog implements Listener {
 
         int pageSize = switch (name) {
             case "stats" -> 9;
-            case "level_progression" -> 20;
+            case "level_progression" -> StudioSlate.REWARDS_PER_PAGE;
             case "leaderboard" -> 10;
             case "sources" -> 28;
             case "abilities" -> 8;
@@ -305,6 +309,18 @@ final class AuraSkillsDialog implements Listener {
             screen.rightClick = !screen.rightClick;
             context.refresh();
             return;
+        }
+        if (screen.model.getMenu().name().equals("stat_info")) {
+            if (command.equals("control back") || command.equals("control mythic_back")) {
+                slate.openMenu(player, "stats", Map.of("previous_menu", "skills"));
+                context.refresh();
+                return;
+            }
+            if (command.equals("skills_home")) {
+                slate.openMenu(player, "skills");
+                context.refresh();
+                return;
+            }
         }
         if (command.equals("cards_previous") || command.equals("cards_next")) {
             screen.cardPage += command.equals("cards_next") ? 1 : -1;

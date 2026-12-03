@@ -15,7 +15,7 @@ import java.util.List;
 public class SkillLevelItem {
 
     private final AuraSkills plugin;
-    private final List<Integer> track;
+    private volatile List<Integer> track;
 
     public SkillLevelItem(AuraSkills plugin) {
         this.plugin = plugin;
@@ -56,8 +56,7 @@ public class SkillLevelItem {
         if (menu != null) {
             Object trackObj = menu.options().get("track");
             if (trackObj != null) {
-                this.track.clear();
-                this.track.addAll(DataUtil.castIntegerList(trackObj));
+                this.track = List.copyOf(DataUtil.castIntegerList(trackObj));
             }
         }
     }
@@ -65,8 +64,9 @@ public class SkillLevelItem {
     public SlotPos slotPos(TemplateInfo<Integer> info) {
         int page = info.menu().getCurrentPage();
         int index = info.value() - startLevel(info.menu()) - page * itemsPerPage(info.menu());
-        if (index < track.size()) {
-            int pos = track.get(index);
+        List<Integer> positions = track;
+        if (index >= 0 && index < positions.size()) {
+            int pos = positions.get(index);
             return SlotPos.of(pos / 9, pos % 9);
         } else {
             return SlotPos.of(1, 1);
